@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "taskpilot"
+version = "0.1.0"
+description = "TaskPilot — Autonomous AI Computer Agent. You give the mission. TaskPilot executes."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "DanMarcello87", email = "luisdaniel@mail.com"}
+]
+keywords = ["ai", "agent", "autonomous", "computer-use", "automation", "cli"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+gui = ["pyautogui>=0.9.54", "Pillow>=10.0.0"]
+browser = ["playwright>=1.45.0"]
+office = [
+    "python-docx>=1.1.0",
+    "openpyxl>=3.1.2",
+    "python-pptx>=0.6.23",
+    "pypdf>=4.2.0",
+]
+dev = ["pytest>=8.0.0"]
+full = [
+    "pyautogui>=0.9.54",
+    "Pillow>=10.0.0",
+    "playwright>=1.45.0",
+    "python-docx>=1.1.0",
+    "openpyxl>=3.1.2",
+    "python-pptx>=0.6.23",
+    "pypdf>=4.2.0",
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+taskpilot = "taskpilot.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["taskpilot*"]
