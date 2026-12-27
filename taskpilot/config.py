@@ -49,7 +49,7 @@ class TaskPilotConfig:
             "openai": "gpt-4o",
             "openai-compatible": "gpt-4o",
             "anthropic": "claude-3-7-sonnet-latest",
-            "gemini": "gemini-2.5-pro",
+            "gemini": "gemini-flash-latest",
             "ollama": "llama3.1",
         }
         model = os.getenv("TASKPILOT_MODEL", "").strip() or default_models.get(provider, "gpt-4o")

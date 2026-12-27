@@ -7,6 +7,7 @@ Anthropic Claude, and Google Gemini using Python's standard library.
 from __future__ import annotations
 
 import json
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
@@ -34,17 +35,31 @@ class LLMClient(Protocol):
         ...
 
 
-def _post_json(url: str, payload: dict[str, Any], headers: dict[str, str], timeout: int = 120) -> dict[str, Any]:
+def _post_json(
+    url: str,
+    payload: dict[str, Any],
+    headers: dict[str, str],
+    timeout: int = 120,
+    max_retries: int = 3,
+) -> dict[str, Any]:
     body = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(url, data=body, headers=headers, method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"Erro HTTP {exc.code} da API LLM: {detail}") from exc
-    except urllib.error.URLError as exc:
-        raise RuntimeError(f"Erro de conexão com a API LLM: {exc.reason}") from exc
+    for attempt in range(max_retries + 1):
+        req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")
+            if exc.code in (429, 502, 503, 504) and attempt < max_retries:
+                time.sleep(2 ** attempt)
+                continue
+            raise RuntimeError(f"Erro HTTP {exc.code} da API LLM: {detail}") from exc
+        except urllib.error.URLError as exc:
+            if attempt < max_retries:
+                time.sleep(2 ** attempt)
+                continue
+            raise RuntimeError(f"Erro de conexão com a API LLM: {exc.reason}") from exc
+    raise RuntimeError("Falha inesperada ao contactar a API LLM.")
 
 
 class OpenAICompatibleClient:
